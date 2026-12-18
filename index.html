@@ -383,6 +383,15 @@ table.cht td.r{text-align:right;font-family:'Maple'}
 .sy .sylv input{width:24px;background:rgba(20,30,70,.35);border:1px solid rgba(255,255,255,.6);border-radius:3px;color:#fff;font-family:'Maple';font-size:11.5px;text-align:center;padding:0;margin-left:2px;-moz-appearance:textfield}
 .sy .sybar{width:30px;height:4px;background:rgba(30,40,80,.45);border-radius:2px;overflow:hidden}
 .sy .sybar u{display:block;height:100%;background:#fff}
+/* api lookup */
+.chlook{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+#chlook input{width:170px;height:34px;box-sizing:border-box;background:#0a1222;border:1px solid #3a4f78;color:#eef4ff;padding:6px 10px;font-size:14px;font-family:inherit}
+#chlook .btn{height:34px;box-sizing:border-box;padding:0 16px;font-size:13px;width:auto;flex:none}
+.chcard{flex:none;display:flex;align-items:center;gap:8px;border:1px solid #2f4268;background:rgba(10,18,34,.7);padding:2px 12px 2px 2px;font-size:13px;line-height:1.5}
+.chcard img{width:60px;height:60px;object-fit:cover;object-position:center 40%;transform:scale(1.6)}
+.chcard small{color:#8d9ab3}
+.hx img.hi{position:absolute;left:50%;top:31%;width:24px;height:24px;transform:translate(-50%,-50%);border-radius:3px;pointer-events:none}
+.hx.z img.hi{filter:grayscale(1) brightness(.8)}
 /* top bar wrap fix */
 .nx{font-size:13px;padding:6px 9px;white-space:nowrap}
 .top.wrapped .hud{padding-bottom:46px}
@@ -411,7 +420,7 @@ table.cht td.r{text-align:right;font-family:'Maple'}
   <button class="reset" id="reset">이 날 체크 초기화</button></div>
 </div>
 <div class="hunt" id="mypanel"><div class="hbox"><div class="hhd"><b>내 위치 · 로드맵 목표 비교</b><span class="hsub">내 값을 넣으면 그 날 목표와 비교해요 · Esc로 닫기</span><button class="reset" id="myX">닫기 ✕</button></div><div id="mybody"></div></div></div>
-<div class="hunt" id="chpanel"><div class="hbox"><div class="hhd"><b>내 캐릭터 상태</b><span class="hsub">게임 창에 보이는 숫자만 넣으면 쓴 재화와 안 받은 보상을 계산해요 · Esc로 닫기</span><button class="reset" id="chX">닫기 ✕</button></div><div class="htabs" id="chtabs"></div><div id="chbody"></div></div></div>
+<div class="hunt" id="chpanel"><div class="hbox"><div class="hhd"><b>내 캐릭터 상태</b><span class="hsub">게임 창에 보이는 숫자만 넣으면 쓴 재화와 안 받은 보상을 계산해요 · Esc로 닫기</span><button class="reset" id="chX">닫기 ✕</button></div><div id="chlook"></div><div class="htabs" id="chtabs"></div><div id="chbody"></div></div></div>
 <div class="hunt" id="hunt"><div class="hbox"><div class="hhd"><b>사냥터 · 솔 야누스 자리</b><span class="hsub">야누스 3개 기준 · 챌섭 시즌5 루트 · Esc로 닫기</span><button class="reset" id="huntX">닫기 ✕</button></div><div class="htabs" id="htabs"></div><div id="hbody"></div></div></div>
 <div class="syncpop" id="syncpop"><b>저장 (집 · PC방 · 친구)</b><small>닉네임: <span id="syNick" style="color:var(--gold);font-family:'Maple'"></span><br>체크하면 이 닉네임으로 자동 저장돼요. 다른 PC에서 같은 닉네임을 넣으면 이어져요.</small><button class="btn" id="syNickBtn">닉네임 바꾸기</button><button class="btn" id="syPush">지금 저장하기</button><button class="btn" id="syPull">저장된 기록 다시 불러오기</button><button class="btn" id="syShare">친구에게 사이트 주소 복사</button><button class="btn" id="syCopy">저장 코드 복사 (인터넷 저장이 안 될 때)</button><button class="btn" id="syPaste">저장 코드 붙여넣기</button><button class="btn" id="syClose">닫기</button></div>
 <div class="syncpop" id="nickpop" style="border-color:var(--gold)"><b style="color:var(--gold)">닉네임으로 저장</b><small id="nkMsg"></small><input id="nkIn" maxlength="20" placeholder="예: 쌍검곰발" style="background:#0a1222;border:1px solid #3a4f78;color:#eef4ff;padding:8px 10px;font-size:15px;font-family:inherit"><small>같은 닉네임을 쓰면 기록이 섞이니, 친구와 겹치지 않는 이름으로 정해 주세요.</small><button class="btn ok" id="nkOk">이 닉네임으로 저장</button><button class="btn" id="nkLocal">나중에 (이 PC에만 저장)</button></div>
@@ -761,7 +770,7 @@ function hexaSpent(){let sol=0,frag=0,bs=0,bf=0;const rows=[];
   else if(t==='janus')c=jSup()?hxCum('common',Math.min(L,Math.floor(cn(CH.hx.jpre)))):hxCum('common',L);
   else c=hxCum(t,L);
   sol+=c[0];frag+=c[1];if(t!=='janus'){bs+=c[0];bf+=c[1];}
-  if(L>0||c[0])rows.push({nm:HXN[t]+(t==='mastery'||t==='enh'?' '+id.slice(1):''),L,s:c[0],f:c[1],t,id});});
+  if(L>0||c[0])rows.push({nm:(CH.api&&CH.api.hxName&&CH.api.hxName[id])?CH.api.hxName[id].name+' ('+HXN[t].replace(/\(.*\)/,'')+')':HXN[t]+(t==='mastery'||t==='enh'?' '+id.slice(1):''),L,s:c[0],f:c[1],t,id});});
  // HEXA 스탯
  const SU=[[5,10],[10,200],[15,350],[20,550]];let ss=0,sf=0,st20=[];
  for(let i=1;i<=4;i++){const m=cn(CH.hs['c'+i+'m']),a=cn(CH.hs['c'+i+'a']),b=cn(CH.hs['c'+i+'b']);const n=m+a+b;
@@ -771,13 +780,13 @@ function hexaSpent(){let sol=0,frag=0,bs=0,bf=0;const rows=[];
 function statFrag(m,n){const c=[10,10,10,20,20,20,20,30,30,50,50],p=[.35,.35,.35,.2,.2,.2,.2,.15,.1,.05,1];m=Math.min(10,Math.max(0,m));n=Math.max(n,m);
  let A=0;for(let l=0;l<m;l++)A+=1/p[l];const sc=A>n?n/A:1;let cost=0,used=0;for(let l=0;l<m;l++){const a=(1/p[l])*sc;cost+=a*c[l];used+=a;}cost+=Math.max(0,n-used)*c[m];return Math.round(cost);}
 /* V 매트릭스: 나무위키 V 매트릭스 표 (2025-12-18 개편 후) */
-const VCOM=[['c1','메이플월드 여신의 축복'],['c2','얼티밋 다크 사이트'],['c3','베놈 버스트'],['c4','레디 투 다이'],['c5','에르다 노바'],['c6','에르다의 의지'],['c7','블링크'],['c8','에르다 샤워'],['c9','로프 커넥트'],['c10','쓸만한 홀리 심볼'],['c11','쓸만한 홀리 파운틴 (추정)'],['c12','쓸만한 윈드 부스터 (추정)'],['c13','에르다 퍼미에이션 (추정)'],['c14','쓸만한 어드밴스드 블레스'],['c15','쓸만한 컴뱃 오더스'],['c16','쓸만한 하이퍼 바디'],['c17','쓸만한 샤프 아이즈'],['c18','쓸만한 미스틱 도어'],['c19','스파이더 인 미러'],['c20','크레스트 오브 더 솔라']];
+const VCOM=[['c1','메이플월드 여신의 축복'],['c2','얼티밋 다크 사이트'],['c3','베놈 버스트'],['c4','레디 투 다이'],['c5','에르다 노바'],['c6','에르다의 의지'],['c7','블링크'],['c8','에르다 샤워'],['c9','로프 커넥트'],['c10','쓸만한 홀리 심볼'],['c11','쓸만한 홀리 파운틴'],['c12','에르다 퍼미에이션'],['c13','쓸만한 윈드 부스터'],['c14','쓸만한 어드밴스드 블레스'],['c15','쓸만한 컴뱃 오더스'],['c16','쓸만한 하이퍼 바디'],['c17','쓸만한 샤프 아이즈'],['c18','쓸만한 미스틱 도어'],['c19','스파이더 인 미러'],['c20','크레스트 오브 더 솔라']];
 const vIcon=k=>CHI['v'+k]||CHI['vcrop'+k.slice(1)]||'';
 const VCUM=[0,7,11,15,19,23,27,31,35,39,43,49,55,61,67,73,79,85,91,97,103,112,121,130,139,148,157,166,175,184,193];
 function vSpent(){const v=CH.v;let job=0,enh=0,com=0,comN=0;
  for(let i=1;i<=4;i++){const L=Math.min(30,Math.floor(cn(v['j'+i])));if(L>=1)job+=VCUM[L]-7;}
  for(let i=1;i<=6;i++){const L=Math.min(60,Math.floor(cn(v['e'+i])));enh+=L<=40?L:40+2*(L-40);}
- for(let i=1;i<=20;i++){const L=Math.min(30,Math.floor(cn(v['c'+i])));if(L>=1){com+=VCUM[L];if(i===19||i===20||(i===9&&v.ropeGem!==false))com-=7;}}const sp=cn(v.sp)*14;
+ for(let i=1;i<=20;i++){const L=Math.min(30,Math.floor(cn(v['c'+i])));if(L>=1){com+=VCUM[L];const nm=(CH.api&&CH.api.v&&CH.api.v['c'+i]&&CH.api.v['c'+i].name)||(VCOM[i-1]||[])[1]||'';if(/스파이더 인 미러|크레스트 오브 더 솔라/.test(nm)||(/로프 커넥트/.test(nm)&&v.ropeGem!==false))com-=7;}}const sp=cn(v.sp)*14;
  return {job,enh,com,sp,total:job+enh+com+sp,held:cn(v.vp)};}
 /* 심볼 */
 const arcTot=L=>{if(L<=0)return 0;let s=1;for(let l=1;l<L;l++)s+=l*l+11;return s;};
@@ -851,8 +860,35 @@ function chCalc(){const x=chCtx(),hs=hexaSpent(),vs=vSpent(),R=chRewards(x,hs);c
  return out;}
 /* ---------- 화면 ---------- */
 const CHT=[['hexa','HEXA 매트릭스'],['v','V 매트릭스'],['sym','심볼'],['inv','인벤토리'],['rew','받을 보상 · 안 받은 것']];
+const CHAPI='https://maple-api-three.vercel.app/api/char';
+const NM2IC=()=>{const m={};VCOM.forEach(([k,n])=>{const ic=vIcon(k);if(ic)m[n]=ic;});return m;};
+function chLookRender(){const el=$('chlook');if(!el)return;const a=CH.api;const nk=(a&&a.name)||(typeof nickOf==='function'&&nickOf())||'';
+ el.innerHTML=`<input id="chName" maxlength="12" placeholder="캐릭터 닉네임" value="${esc(nk)}"><button class="btn ok" id="chGo">불러오기</button>${a?`<div class="chcard">${a.image?`<img src="${a.image}" alt="">`:''}<div><b>${esc(a.name)}</b> <small>${esc(a.world||'')} · ${esc(a.job||'')}</small><br>Lv.${a.level} (${a.exp}%) <small>· ${new Date(a.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 불러옴</small></div></div>`:'<span class="chnote" style="margin:0">닉네임을 넣으면 레벨·HEXA·V 매트릭스·심볼을 게임 값으로 채워요</span>'}<span id="chMsg" class="chnote" style="margin:0"></span><span class="chnote" style="margin:0 0 0 auto;font-size:10.5px">Data based on NEXON Open API · 게임 변경은 보통 15분쯤 뒤 반영</span>`;
+ $('chGo').onclick=chLoad;$('chName').addEventListener('keydown',e=>{if(e.key==='Enter')chLoad();});}
+async function chLoad(){const nm=$('chName').value.trim();if(!nm)return;const msg=$('chMsg'),bt=$('chGo');msg.textContent='불러오는 중… (5초쯤)';bt.disabled=true;
+ try{const r=await fetch(CHAPI+'?name='+encodeURIComponent(nm));const j=await r.json().catch(()=>({}));if(!r.ok){msg.textContent=j.error||'불러오기 실패';return;}chApply(j);toast('불러왔어요: '+j.name+' Lv.'+j.level);}
+ catch(e){msg.textContent='불러오기 실패 (인터넷 연결 확인)';}finally{bt.disabled=false;}}
+function chApply(j){
+ const A={name:j.name,world:j.world,job:j.job,level:j.level,exp:j.exp,image:j.image,t:j.t||Date.now(),hxName:{},v:{},symIcon:{}};
+ ME=Object.assign({},ME,{lv:String(j.level),pct:String(j.exp),t:Date.now()});localStorage.setItem(MEK,JSON.stringify(ME));
+ const hx={jsup:CH.hx.jsup,jpre:CH.hx.jpre};const by=t=>(j.hexa||[]).filter(c=>c.type===t);const put=(k,c)=>{if(c)A.hxName[k]={name:c.name,icon:c.icon};};
+ const sk=by('스킬 코어');['sk1','sk2','sk3'].forEach((k,i)=>{if(sk[i]){hx[k]=String(sk[i].level);put(k,sk[i]);}});
+ by('마스터리 코어').slice(0,4).forEach((c,i)=>{hx['m'+(i+1)]=String(c.level);put('m'+(i+1),c);});
+ by('강화 코어').slice(0,4).forEach((c,i)=>{hx['e'+(i+1)]=String(c.level);put('e'+(i+1),c);});
+ by('공용 코어').forEach(c=>{const k=/야누스/.test(c.name)?'cj':/헤카테/.test(c.name)?'ch':'cc';put(k,c);if(k==='cj'){hx.cj=String(Math.max(c.level,c.event||0));hx.jsup=(c.event||0)>0;hx.jpre=String(c.level);}else hx[k]=String(Math.max(c.level,c.event||0));});
+ CH.hx=hx;
+ if(Array.isArray(j.hstat)&&j.hstat.some(Boolean)){const hs={};j.hstat.forEach((s,i)=>{if(s){hs['c'+(i+1)+'m']=String(s.main||0);hs['c'+(i+1)+'a']=String(s.sub1||0);hs['c'+(i+1)+'b']=String(s.sub2||0);}});CH.hs=hs;}else CH.hs={};
+ const v={vp:CH.v.vp,sp:CH.v.sp,ropeGem:CH.v.ropeGem};const vb=t=>(j.v||[]).filter(c=>c.type===t);const n2i=NM2IC();const dual=/듀얼블레이/.test(j.job||'');
+ vb('직업 코어').slice(0,4).forEach((c,i)=>{v['j'+(i+1)]=String(c.level);A.v['j'+(i+1)]={name:c.name,icon:c.icon||(dual?CHI['vj'+(i+1)]:'')};});
+ vb('강화 코어').slice(0,6).forEach((c,i)=>{v['e'+(i+1)]=String(c.level);A.v['e'+(i+1)]={name:c.name,icon:c.icon||(dual?CHI['ve'+(i+1)]:'')};});
+ vb('공용 코어').slice(0,20).forEach((c,i)=>{v['c'+(i+1)]=String(c.level);A.v['c'+(i+1)]={name:c.name,icon:c.icon||n2i[c.name]||''};});
+ A.vCom=Math.min(20,vb('공용 코어').length)||20;
+ CH.v=v;
+ const sy={};(j.sym||[]).forEach(s=>{const a=ARC.findIndex(n=>s.name.includes(n)),u=AUT.findIndex(n=>s.name.includes(n));if(/아케인/.test(s.name)&&a>=0){sy['a'+(a+1)]=String(s.level);A.symIcon['a'+(a+1)]=s.icon;}else if(/어센틱/.test(s.name)&&u>=0){sy['u'+(u+1)]=String(s.level);A.symIcon['u'+(u+1)]=s.icon;}});
+ CH.sym=sy;CH.api=A;CH.t=Date.now();localStorage.setItem(CHK,JSON.stringify(CH));
+ if(typeof renderHud==='function')renderHud();chLookRender();chRender();}
 function chOpen(){try{CH=JSON.parse(localStorage.getItem(CHK)||'{}')}catch(e){CH={};}['hx','hs','v','sym','inv','cond','got'].forEach(k=>{if(!CH[k]||typeof CH[k]!=='object')CH[k]={};});try{ME=JSON.parse(localStorage.getItem(MEK)||'{}')}catch(e){}
- chRenderTabs();chRender();$('chpanel').classList.add('show');}
+ chLookRender();chRenderTabs();chRender();$('chpanel').classList.add('show');}
 function chRenderTabs(){$('chtabs').innerHTML=CHT.map(([k,n])=>`<span class="htab${k===chTab?' on':''}" data-t="${k}">${n}</span>`).join('');
  $('chtabs').querySelectorAll('.htab').forEach(t=>t.onclick=()=>{chTab=t.dataset.t;chRenderTabs();chRender();});}
 const chIn=(grp,key,ph,cls)=>`<input type="number" inputmode="numeric" data-g="${grp}" data-k="${key}" value="${esc(CH[grp][key]??'')}" placeholder="${ph??''}"${cls?' class="'+cls+'"':''}>`;
@@ -860,7 +896,7 @@ const meIn=(key,ph)=>`<input type="text" data-me="${key}" value="${esc(ME[key]??
 function chRender(){const b=$('chbody');let h='';
  if(chTab==='hexa'){
   h=`<div class="chnote">게임의 HEXA 매트릭스 창처럼 놓았어요. 칸마다 <b>지금 레벨</b>만 넣으면 여기까지 쓴 솔 에르다·조각을 계산해요. 잠긴 칸과 0레벨은 비워 두세요. (칸 이름은 배치 기준 짐작이에요. 스킬 코어 세 칸은 어디에 넣어도 합계가 거의 같아요)</div>
-  <div class="chg"><div><div class="hexb">${HXS.map(([id,t,c,nm,x,y])=>t==='lock'?`<div class="hx ${c} lock" style="left:${x}px;top:${y}px"><div class="sh"></div><div class="lk">잠김</div></div>`:`<div class="hx ${c}${cn(CH.hx[id])?'':' z'}" style="left:${x}px;top:${y}px" title="${HXN[t]}"><div class="sh"></div><div class="nm">${nm}</div>${chIn('hx',id,'0')}</div>`).join('')}<div class="vc">V</div>
+  <div class="chg"><div><div class="hexb">${HXS.map(([id,t,c,nm,x,y])=>t==='lock'?`<div class="hx ${c} lock" style="left:${x}px;top:${y}px"><div class="sh"></div><div class="lk">잠김</div></div>`:`<div class="hx ${c}${cn(CH.hx[id])?'':' z'}" style="left:${x}px;top:${y}px" title="${esc((CH.api&&CH.api.hxName&&CH.api.hxName[id]&&CH.api.hxName[id].name)||HXN[t])}"><div class="sh"></div>${(()=>{const a=CH.api&&CH.api.hxName&&CH.api.hxName[id];return a&&a.icon?`<img class="hi" src="${a.icon}" alt="">`:`<div class="nm">${a?esc(a.name).slice(0,6):nm}</div>`;})()}${chIn('hx',id,'0')}</div>`).join('')}<div class="vc">V</div>
    <span class="gl2" style="left:12px;top:8px">스킬 코어</span><span class="gl2" style="right:12px;top:8px">마스터리 코어</span><span class="gl2" style="left:12px;bottom:6px">강화 코어</span><span class="gl2" style="right:12px;bottom:6px">공용 코어</span></div>
    <div class="chbox chf" style="width:505px;margin-top:10px"><h4>보유 재료 (HEXA 창 오른쪽 위)</h4>
     <label><span><img class="mi" src="${CHI.i_sol}" alt="">솔 에르다<small>"01 / 20"이면 1</small></span>${meIn('sol','예: 1')}</label>
@@ -869,13 +905,13 @@ function chRender(){const b=$('chbody');let h='';
     <label><span>지원 받기 전에 직접 올린 야누스 레벨<small>모르면 비워 두세요</small></span>${chIn('hx','jpre','0')}</label></div>
    <div class="chbox chf" style="width:505px"><h4>HEXA 스탯 (HEXA 스탯 탭)</h4><table class="cht"><tr><th></th><th>메인</th><th>추가 1</th><th>추가 2</th></tr>${[1,2,3,4].map(i=>`<tr><td>스탯 코어 ${['Ⅰ','Ⅱ','Ⅲ','Ⅳ'][i-1]}</td><td>${chIn('hs','c'+i+'m','0')}</td><td>${chIn('hs','c'+i+'a','0')}</td><td>${chIn('hs','c'+i+'b','0')}</td></tr>`).join('')}</table><div class="chnote" style="margin:6px 0 0">스탯 조각은 메인 레벨이 언제 올랐는지 몰라서 평균 확률로 추정해요.</div></div></div>
   <div id="chres"></div></div>`;}
- else if(chTab==='v'){
+ else if(chTab==='v'){const av=k=>CH.api&&CH.api.v&&CH.api.v[k];
   const tile=(k,max,img,nm,cls)=>`<div class="vt2${cls||''}${cn(CH.v[k])?'':' z'}" title="${nm}"><img src="${img}" alt=""><div class="lvp">${chIn('v',k,'0')}<i>/${max}</i></div><span class="vn">${nm}</span></div>`;
-  h=`<div class="chnote">게임의 V 매트릭스 창과 같은 순서예요(듀얼블레이드 기준). 칸마다 <b>"14/30"의 앞 숫자</b>만 넣으세요. 잠긴 칸은 비워 두면 돼요.</div>
+  h=`<div class="chnote">게임의 V 매트릭스 창과 같은 순서예요. 위에서 닉네임을 불러오면 내 직업 코어 이름·그림으로 바뀌어요. 칸마다 <b>"14/30"의 앞 숫자</b>만 넣으세요. 잠긴 칸은 비워 두면 돼요.</div>
   <div class="chg"><div class="vwin"><div class="vh"><span>V POINT</span><span>${chIn('v','vp','0')} P</span></div>
-   <div class="vsec"><div class="vt0">직업 코어</div><div class="vgrid">${[1,2,3,4].map(i=>tile('j'+i,30,CHI['vj'+i],'직업 코어 '+i,' jb')).join('')}</div></div>
-   <div class="vsec"><div class="vt0">강화 코어</div><div class="vgrid">${[1,2,3,4,5,6].map(i=>tile('e'+i,60,CHI['ve'+i],'강화 코어 '+i,' jb')).join('')}</div></div>
-   <div class="vsec"><div class="vt0">공용 코어</div><div class="vgrid">${VCOM.map(([k,n])=>tile(k,30,vIcon(k),n)).join('')}</div></div>
+   <div class="vsec"><div class="vt0">직업 코어</div><div class="vgrid">${[1,2,3,4].map(i=>tile('j'+i,30,(av('j'+i)||{}).icon||CHI['vj'+i],(av('j'+i)||{}).name||'직업 코어 '+i,' jb')).join('')}</div></div>
+   <div class="vsec"><div class="vt0">강화 코어</div><div class="vgrid">${[1,2,3,4,5,6].map(i=>tile('e'+i,60,(av('e'+i)||{}).icon||CHI['ve'+i],(av('e'+i)||{}).name||'강화 코어 '+i,' jb')).join('')}</div></div>
+   <div class="vsec"><div class="vt0">공용 코어</div><div class="vgrid">${VCOM.map(([k,n])=>tile(k,30,(av(k)||{}).icon||vIcon(k),(av(k)||{}).name||n)).join('')}</div></div>
    <div class="vsec chf"><label><span>로프 커넥트를 신기한 코어 젬스톤으로 열었음<small>레헬른 스토리에서 받아요. 스인미·크오솔은 전용 젬스톤으로만 열려서 자동으로 0P 처리</small></span><input type="checkbox" data-g="v" data-k="ropeGem" ${CH.v.ropeGem!==false?'checked':''}></label>
    <label><span>특수 코어 연 횟수<small>1번에 14P</small></span>${chIn('v','sp','0')}</label></div></div>
   <div id="chres"></div></div>`;}
@@ -884,9 +920,9 @@ function chRender(){const b=$('chbody');let h='';
   const slot=(k,img,max,cls)=>{const L=Math.floor(cn(S[k]));return `<div class="sy${cls||''}${L?'':' z'}"><div class="syb"></div>${img?`<img src="${img}" alt="">`:''}${L?'':'<span class="lk">잠김</span>'}<div class="sylv">Lv.${chIn('sym',k,'0')}</div><div class="sybar"><u style="width:${Math.min(100,L/max*100)}%"></u></div></div>`;};
   let body='';
   if(sub==='arc'){const arc=ARC.reduce((a,n,i)=>{const L=Math.floor(cn(S['a'+(i+1)]));return a+(L?10*L+20:0);},0),st=ARC.reduce((a,n,i)=>{const L=Math.floor(cn(S['a'+(i+1)]));return a+(L?100*L+200:0);},0);
-   body=`<div class="syh">ARCANE EQUIPMENT</div><div class="sybig">ARC + ${arc}</div><div class="systat">LUK + ${st.toLocaleString()}</div><div class="syrow">${ARC.map((n,i)=>`<div class="sywrap" title="${n} (최대 20)">${slot('a'+(i+1),CHI['i_a'+(i+1)],20)}<span>${n}</span></div>`).join('')}</div>`;}
+   body=`<div class="syh">ARCANE EQUIPMENT</div><div class="sybig">ARC + ${arc}</div><div class="systat">LUK + ${st.toLocaleString()}</div><div class="syrow">${ARC.map((n,i)=>`<div class="sywrap" title="${n} (최대 20)">${slot('a'+(i+1),((CH.api&&CH.api.symIcon)||{})['a'+(i+1)]||CHI['i_a'+(i+1)],20)}<span>${n}</span></div>`).join('')}</div>`;}
   else if(sub==='aut'){const aut=AUT.reduce((a,n,i)=>{const L=Math.floor(cn(S['u'+(i+1)]));return a+10*L;},0),st=AUT.reduce((a,n,i)=>{const L=Math.floor(cn(S['u'+(i+1)]));return a+(L?200*L+300:0);},0);
-   body=`<div class="syh">AUTHENTIC & GRAND AUTHENTIC EQUIPMENT</div><div class="sybig">AUT + ${aut}</div><div class="systat">LUK + ${st.toLocaleString()}</div><div class="syrow">${AUT.map((n,i)=>`<div class="sywrap" title="${n} (최대 11)">${slot('u'+(i+1),CHI['i_u'+(i+1)],11)}<span>${n}</span></div>`).join('')}</div>
+   body=`<div class="syh">AUTHENTIC & GRAND AUTHENTIC EQUIPMENT</div><div class="sybig">AUT + ${aut}</div><div class="systat">LUK + ${st.toLocaleString()}</div><div class="syrow">${AUT.map((n,i)=>`<div class="sywrap" title="${n} (최대 11)">${slot('u'+(i+1),((CH.api&&CH.api.symIcon)||{})['u'+(i+1)]||CHI['i_u'+(i+1)],11)}<span>${n}</span></div>`).join('')}</div>
    <div class="syrow" style="margin-top:6px">${[1,2].map(i=>`<div class="sywrap"><div class="sy gr z"><div class="syb"></div><span class="lk">잠김</span></div><span>그랜드 어센틱</span></div>`).join('')}</div>`;}
   else body='<div class="syh">PRIME AUTHENTIC EQUIPMENT</div><div class="chnote" style="color:#33405a;text-align:center;margin:40px 0">프라임 어센틱은 아직 계산에 안 넣었어요.</div>';
   h=`<div class="chnote">장비창 → 심볼 창과 같은 모양이에요. 슬롯마다 <b>Lv. 숫자</b>를 넣으세요. 하이퍼 버닝·BEYOND로 받은 심볼(아케인 10레벨, 어센틱 5레벨)보다 낮으면 안 받은 걸로 봐요. LUK는 듀얼블레이드 기준이에요.</div>
