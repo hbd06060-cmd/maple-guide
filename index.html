@@ -286,10 +286,10 @@ let syncTimer=null;
 function syncMark(s,ok){const el=document.getElementById('sync');if(!el)return;el.textContent=s;el.className='sync'+(ok===true?' ok':ok===false?' bad':'');}
 async function pushNow(){clearTimeout(syncTimer);try{syncMark('☁ 저장 중…');const body={v:1,t:+(localStorage.getItem(SYNC_T)||Date.now()),data:localData()};
  const r=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw 0;syncMark('☁ 저장됨 '+hhmm(),true);return true;}catch(e){syncMark('☁ 저장 실패 · 눌러서 다시',false);return false;}}
-Storage.prototype.setItem=function(k,v){_lsSet.call(this,k,v);if(this===localStorage&&String(k).startsWith('jm_gm')){_lsSet.call(localStorage,SYNC_T,String(Date.now()));clearTimeout(syncTimer);syncTimer=setTimeout(pushNow,1200);syncMark('☁ 저장 대기…');}};
+Storage.prototype.setItem=function(k,v){_lsSet.call(this,k,v);if(this===localStorage&&String(k).startsWith('jm_gm')&&!String(k).endsWith('_cur')){_lsSet.call(localStorage,SYNC_T,String(Date.now()));clearTimeout(syncTimer);syncTimer=setTimeout(pushNow,1200);syncMark('☁ 저장 대기…');}};
 function applyData(data,t){syncKeys().forEach(k=>localStorage.removeItem(k));Object.entries(data||{}).forEach(([k,v])=>_lsSet.call(localStorage,k,v));_lsSet.call(localStorage,SYNC_T,String(t||Date.now()));location.reload();}
 async function pullCloud(manual){try{syncMark('☁ 불러오는 중…');const r=await fetch(SYNC_URL+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
- const ct=+j.t||0, hasCloud=j.data&&Object.keys(j.data).length>0, ltRaw=localStorage.getItem(SYNC_T), hasLocal=syncKeys().length>0;
+ const ct=+j.t||0, hasCloud=j.data&&Object.keys(j.data).length>0, ltRaw=localStorage.getItem(SYNC_T), hasLocal=syncKeys().some(k=>!k.endsWith('_cur'));
  if(manual){if(!hasCloud){syncMark('☁ 인터넷에 저장된 기록 없음',false);return;}if(confirm('인터넷에 저장된 기록('+new Date(ct).toLocaleString()+')으로 바꿀까요?\n이 PC의 지금 체크 기록은 덮어써져요.'))applyData(j.data,ct);else syncMark('☁ 취소함',true);return;}
  if(ltRaw===null){ // first visit on this PC with cloud save
   if(hasCloud&&hasLocal){if(confirm('인터넷에 저장된 기록이 있어요 ('+new Date(ct).toLocaleString()+').\n[확인] 인터넷 기록 불러오기\n[취소] 이 PC 기록을 인터넷에 올리기'))applyData(j.data,ct);else{_lsSet.call(localStorage,SYNC_T,String(Date.now()));pushNow();}return;}
