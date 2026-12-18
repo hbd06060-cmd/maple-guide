@@ -341,6 +341,11 @@ table.cht td.r{text-align:right;font-family:'Maple'}
 .rwl input{accent-color:#3ee28f;width:16px;height:16px}
 .rwg{font-family:'Maple';font-size:13px;color:#9fd8ff;padding:10px 6px 4px!important;border-bottom:1px solid #2f4268!important}
 @media (max-width:1100px){.chg{grid-template-columns:1fr}}
+
+/* top bar wrap fix */
+.nx{font-size:13px;padding:6px 9px;white-space:nowrap}
+.top.wrapped .hud{padding-bottom:46px}
+.top.wrapped{row-gap:8px}
 </style></head><body>
 <div class="wrap" id="wrap">
  <div class="top">
@@ -349,9 +354,9 @@ table.cht td.r{text-align:right;font-family:'Maple'}
    <h1 id="dh">1일차</h1><span class="dt" id="dd"></span>
    <div class="wk">로드 투 그랜드마스터 · 1주차<br>0메소 기준 · 지명 영상</div>
    <span class="nx" id="nx"></span>
-   <span class="nx" id="myBtn" title="내 상태와 로드맵 목표 비교">내 위치 · <em>목표 비교</em></span>
-   <span class="nx" id="chBtn" title="HEXA·V매트릭스·인벤토리 숫자로 쓴 재화와 안 받은 보상 계산">내 캐릭터 · <em>안 받은 보상</em></span>
-    <span class="nx" id="huntBtn" title="레벨별 사냥터와 솔 야누스 자리">사냥터 · <em>야누스 자리</em></span>
+   <span class="nx" id="myBtn" title="내 상태와 로드맵 목표 비교">내 위치 <em>목표 비교</em></span>
+   <span class="nx" id="chBtn" title="HEXA·V매트릭스·인벤토리 숫자로 쓴 재화와 안 받은 보상 계산"><em>안 받은 보상</em> 계산</span>
+    <span class="nx" id="huntBtn" title="레벨별 사냥터와 솔 야누스 자리">사냥터 <em>야누스 자리</em></span>
    <span class="sync" id="sync" title="눌러서 저장·불러오기">☁ 연결 중…</span>
   </div>
   <div class="hud" id="hud"></div>
@@ -897,4 +902,9 @@ $('chBtn').onclick=()=>chOpen();$('chX').onclick=()=>$('chpanel').classList.remo
 $('chpanel').addEventListener('click',e=>{if(e.target===$('chpanel'))$('chpanel').classList.remove('show');});
 document.addEventListener('keydown',e=>{if(!$('chpanel').classList.contains('show'))return;if(e.key==='Escape'){$('chpanel').classList.remove('show');e.stopImmediatePropagation();return;}if(e.target.tagName==='INPUT')return;e.stopImmediatePropagation();},true);
 /* ===== end character status ===== */
+
+/* top bar wrap fix: HUD가 다음 줄로 내려가면 노란 꼬리표 자리를 비워 둠 */
+(function(){const top=document.querySelector('.top'),hud=$('hud'),ttl=document.querySelector('.ttl');if(!top||!hud||!ttl)return;
+ const chk=()=>{top.classList.toggle('wrapped',hud.offsetTop>ttl.offsetTop+ttl.offsetHeight/2);};
+ try{new ResizeObserver(chk).observe(top);}catch(e){}window.addEventListener('resize',chk);setTimeout(chk,300);chk();})();
 </script></body></html>
