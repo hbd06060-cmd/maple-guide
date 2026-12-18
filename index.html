@@ -1098,4 +1098,71 @@ document.addEventListener('keydown',e=>{if(!$('chpanel').classList.contains('sho
  window.addEventListener('focus',()=>setTimeout(()=>autoChar(false),1500));
  window.autoChar=autoChar;
 })();
+</script><style>
+.hud .hb.mesob .will{margin-top:27px!important}
+.hud .hb.mesob .will:before{display:none}
+.hud .hb.ptb .will{margin-top:5px!important}
+.hud .hb.ptb .will:before{display:block!important}
+.hud .hb .in2{font-family:'MapleL';font-size:13px;color:var(--gold)}
+.mnpop{position:fixed;z-index:80;top:80px;right:24px;background:#0f1a30;border:1px solid var(--gold);padding:12px 14px;display:none;gap:9px;flex-direction:column;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.6);width:330px}
+.mnpop.show{display:flex}
+.mnpop b{font-family:'Maple';color:var(--gold);font-size:14px}
+.mnpop label{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.mnpop input{width:150px;background:#0a1222;border:1px solid #3a4f78;color:#eef4ff;padding:5px 7px;font-size:14px;font-family:inherit}
+.mnpop small{color:#8d9ab3;font-size:11px;line-height:1.45}
+.mnpop .mb{display:flex;gap:6px;justify-content:flex-end}
+</style>
+<div class="mnpop" id="mnpop"><b>내 돈 · 포인트</b>
+<label>지금 메소 <input id="mnMeso" placeholder="예: 1억 2000만"></label>
+<label>게임 포인트 <input id="mnPt" type="number" placeholder="비워 두면 자동 계산"></label>
+<small id="mnInfo"></small>
+<div class="mb"><button class="btn" id="mnX">취소</button><button class="btn ok" id="mnOk" style="flex:none">저장</button></div></div>
+<script>
+/* ===== 챌린저스 포인트 자동 계산 + 내 메소 ===== */
+(function(){
+ // 레벨 미션 (넥슨 1.2.422 공지 표): [레벨, 경험치%, 점수]
+ const LVM=[[260,0,3000]];
+ for(let l=261;l<=269;l++)LVM.push([l,0,300]);for(let l=270;l<=274;l++)LVM.push([l,0,700]);
+ for(let l=275;l<=279;l++)LVM.push([l,0,1000]);for(let l=280;l<=284;l++)LVM.push([l,0,1500]);
+ LVM.push([285,0,2000]);[[285,50],[286,0],[286,50],[287,0],[287,50],[288,0],[288,50],[289,0],[289,50]].forEach(x=>LVM.push([x[0],x[1],1000]));
+ LVM.push([290,0,2000]);[290,291,292].forEach(l=>{if(l>290)LVM.push([l,0,600]);[20,40,60,80].forEach(p=>LVM.push([l,p,600]));});LVM.push([293,0,600]);
+ [20,40,60,80].forEach(p=>LVM.push([293,p,800]));LVM.push([294,0,800]);[20,40,60,80].forEach(p=>LVM.push([294,p,800]));LVM.push([295,0,1000]);
+ const lvPts=(lv,pc)=>{lv=parseInt(lv)||0;pc=parseFloat(pc)||0;return LVM.filter(([l,p])=>lv>l||(lv===l&&pc>=p)).reduce((a,x)=>a+x[2],0);};
+ // 보스 미션 (1인 격파, 연습 모드 인정, 높은 난이도 깨면 낮은 난이도도 인정)
+ const BP={'스우N':400,'스우H':1500,'루시드E':500,'루시드N':1000,'벨룸C':250,'파풀C':300,'매그H':250,'자쿰C':100,'데미안N':400,'데미안H':1500,'가엔슬N':500,'메이린N':1000,'윌E':500,'윌N':1000,'더스크N':1000,'듄켈N':1000};
+ const BNAME={'스우N':'노멀 스우','스우H':'하드 스우','루시드E':'이지 루시드','루시드N':'노멀 루시드','벨룸C':'카오스 벨룸','파풀C':'카오스 파풀라투스','매그H':'하드 매그너스','자쿰C':'카오스 자쿰','데미안N':'노멀 데미안','데미안H':'하드 데미안','가엔슬N':'노멀 가엔슬','메이린N':'노멀 메이린','윌E':'이지 윌','윌N':'노멀 윌','더스크N':'노멀 더스크','듄켈N':'노멀 듄켈'};
+ // 단계 → 보스 (sub: 세부 체크 번호별, all: 단계 전체 완료 시)
+ const MAP={'1:practice':{sub:[['스우N'],['루시드E']]},'1:bellum':{all:['벨룸C']},'2:weekly':{sub:[['파풀C'],['매그H'],[],['자쿰C']]},
+  '3:demian':{all:['데미안N']},'3:gaenslime':{all:['가엔슬N']},'3:lucid':{all:['루시드E','루시드N']},'3:maylin':{all:['메이린N']},'3:will':{all:['윌E','윌N']},
+  '3:dusk':{sub:[['더스크N'],['듄켈N']]},'5:swoo':{all:['스우N','스우H']},'7:demian':{all:['데미안N','데미안H']}};
+ function bossSet(){const got={};W.forEach((w,k)=>{const s=(k===day&&S)?S:loadS(k);w.steps.forEach(d=>{const m=MAP[w.n+':'+d.id];if(!m)return;const c=s[d.id]||[];
+   if(m.sub)m.sub.forEach((bs,j)=>{if(c[j])bs.forEach(b=>got[b]=1);});if(m.all&&c.length&&c.every(Boolean))m.all.forEach(b=>got[b]=1);});});return got;}
+ const calcPts=()=>{const g=bossSet();return {lv:lvPts(ME.lv,ME.pct),boss:Object.keys(g).reduce((a,b)=>a+BP[b],0),got:g};};
+ const fmtM=v=>{const n=parseMeso(v);return n==null?v:fmtMeso(n);};
+ function fixHud(){const hud=$('hud');if(!hud)return;const bx=hud.children;if(bx.length<3)return;const E=endState(day);
+  if(!ME.ptV2){ME.ptV2=1;ME.ptAdj=0;ME.ptShown='';}
+  const c=calcPts();
+  if(ME.pt&&ME.ptShown!==undefined&&String(ME.pt)!==String(ME.ptShown)){const n=parseInt(String(ME.pt).replace(/,/g,''));if(!isNaN(n))ME.ptAdj=n-c.lv-c.boss;}
+  const val=c.lv+c.boss+(ME.ptAdj||0);
+  if(String(ME.pt)!==String(val)||String(ME.ptShown)!==String(val)){ME.pt=String(val);ME.ptShown=String(val);localStorage.setItem(MEK,JSON.stringify(ME));}
+  const mb=bx[1];mb.className='hb me mesob';mb.title='눌러서 지금 내 메소 입력';
+  mb.innerHTML=`<img src="${IMG.ic_daily}">${ME.meso?fmtM(ME.meso):'<span class="in2">내 메소 입력 ✎</span>'}<span class="will">${W[day].n}일차 끝나면 → ${E.meso}</span>`;
+  mb.onclick=openMn;
+  const pb=bx[2];pb.className='hb me ptb';pb.title='레벨 점수 '+c.lv.toLocaleString()+' + 보스 점수 '+c.boss.toLocaleString()+(ME.ptAdj?' + 직접 맞춤 '+ME.ptAdj.toLocaleString():'')+' (체크한 보스 기준 자동 계산 · 눌러서 게임 값으로 맞추기)';
+  pb.innerHTML=`<small>포인트</small>${val.toLocaleString()}<span class="will">${W[day].n}일차 끝나면 → ${E.pt}</span>`;
+  pb.onclick=openMn;}
+ function openMn(e){if(e)e.stopPropagation();const c=calcPts();$('mnMeso').value=ME.meso||'';$('mnPt').value='';
+  const names=Object.keys(c.got).map(b=>BNAME[b]);
+  $('mnInfo').innerHTML='자동 계산: 레벨 '+(ME.lv||'?')+' ('+(ME.pct||0)+'%) 점수 '+c.lv.toLocaleString()+' + 체크한 보스 '+c.boss.toLocaleString()+(ME.ptAdj?' + 맞춤 '+ME.ptAdj.toLocaleString():'')+'<br>인정 보스: '+(names.length?names.join(', '):'없음')+'<br>게임 값과 다르면 게임 포인트를 넣어 주세요. 차이만 기억해서 다음부터 맞춰져요.';
+  $('mnpop').classList.add('show');setTimeout(()=>$('mnMeso').focus(),30);}
+ function saveMn(){const m=$('mnMeso').value.trim();if(m&&parseMeso(m)==null){alert('메소는 "1억 2000만" 또는 숫자로 써 주세요');return;}
+  ME=Object.assign({},ME,{meso:m,t:Date.now()});const p=$('mnPt').value.trim();
+  if(p!==''){const c=calcPts();const n=parseInt(p.replace(/,/g,''));if(!isNaN(n)){ME.ptAdj=n-c.lv-c.boss;ME.pt=String(n);ME.ptShown=String(n);}}
+  localStorage.setItem(MEK,JSON.stringify(ME));$('mnpop').classList.remove('show');renderHud();toast('저장했어요');}
+ $('mnOk').onclick=saveMn;$('mnX').onclick=()=>$('mnpop').classList.remove('show');
+ $('mnpop').addEventListener('keydown',e=>{if(e.key==='Enter')saveMn();if(e.key==='Escape')$('mnpop').classList.remove('show');});
+ const _rh2=window.renderHud;window.renderHud=function(){_rh2.apply(this,arguments);fixHud();};
+ window.calcPts=calcPts;window.lvPts=lvPts;
+ renderHud();
+})();
 </script></body></html>
