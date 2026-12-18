@@ -248,6 +248,33 @@ ol.st li.on .tx{text-decoration:line-through}
 .syncpop b{font-family:'Maple';color:var(--cy);font-size:14px}
 .syncpop small{color:#8d9ab3;font-size:11.5px;line-height:1.5}
 .syncpop .btn{font-size:13px;padding:8px 10px}
+
+/* my status panel */
+.myg{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px}
+.myf label{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;font-size:13.5px;color:#c9d6ee}
+.myf label small{display:block;font-size:10.5px;color:#7f8da8}
+.myf input{width:130px;background:#0a1222;border:1px solid #3a4f78;color:#eef4ff;padding:6px 8px;font-size:14px;font-family:inherit;text-align:right}
+.myf .btn{width:100%;margin-top:8px}
+.sumv{font-size:15px;line-height:1.6;padding:10px 12px;border:1px solid #3d5481;background:rgba(98,214,255,.06);margin-bottom:10px}
+.sumv b{font-family:'Maple'}
+table.cmp{width:100%;border-collapse:collapse;font-size:13.5px}
+table.cmp th{font-family:'Maple';font-weight:700;font-size:12.5px;color:#9fb0cf;text-align:left;padding:6px 8px;border-bottom:1px solid #2f4268}
+table.cmp td{padding:8px;border-bottom:1px dashed #22314f;vertical-align:top}
+table.cmp td.v{font-family:'Maple'}
+table.cmp td small{display:block;color:#8d9ab3;font-size:11.5px;margin-top:2px}
+.st-ok{color:#3ee28f;font-family:'Maple'}.st-mid{color:#ffd35c;font-family:'Maple'}.st-bad{color:#ff7d8f;font-family:'Maple'}.st-na{color:#6f7d98}
+.gl{display:flex;flex-direction:column;gap:4px}
+.gi{display:flex;align-items:center;gap:9px;padding:6px 8px;border:1px solid #22314f;background:rgba(10,18,34,.6);cursor:pointer;font-size:13.5px}
+.gi:hover{border-color:#4c6596}
+.gi .bx{width:20px;height:20px;border:2px solid #8ea3c8;border-radius:5px;display:grid;place-items:center;font-family:'Maple';font-size:11px;color:transparent;flex:none}
+.gi.on .bx{background:var(--ok);border-color:var(--ok);color:#06210f}
+.gi.on{opacity:.55}
+.gi.miss{border-color:#7a3a46;background:rgba(80,20,30,.35)}
+.gi .dd{margin-left:auto;font-size:11px;color:#8d9ab3;white-space:nowrap}
+.gi.miss .dd{color:#ff9aaa}
+.gi.sk{opacity:.4}
+.gh{font-family:'Maple';font-size:13px;color:#9fb0cf;margin:10px 0 4px}
+.daysel{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 10px}
 </style></head><body>
 <div class="wrap" id="wrap">
  <div class="top">
@@ -256,6 +283,7 @@ ol.st li.on .tx{text-decoration:line-through}
    <h1 id="dh">1일차</h1><span class="dt" id="dd"></span>
    <div class="wk">로드 투 그랜드마스터 · 1주차<br>0메소 기준 · 지명 영상</div>
    <span class="nx" id="nx"></span>
+   <span class="nx" id="myBtn" title="내 상태와 로드맵 목표 비교">내 위치 · <em>목표 비교</em></span>
    <span class="nx" id="huntBtn" title="레벨별 사냥터와 솔 야누스 자리">사냥터 · <em>야누스 자리</em></span>
    <span class="sync" id="sync" title="눌러서 저장·불러오기">☁ 연결 중…</span>
   </div>
@@ -269,6 +297,7 @@ ol.st li.on .tx{text-decoration:line-through}
   <span>단축키: ← → 이전·다음 / Space 완료하고 다음</span><span>칸 아래 표시: <b style="color:#ff9a9a">오늘만</b>(지나면 못 함) · <b style="color:#ffd35c">이번 주</b>(수요일 밤까지) · <b style="color:#8fe6ff">언제든</b>(못 하면 다음 날 「밀린 일」로)</span>
   <button class="reset" id="reset">이 날 체크 초기화</button></div>
 </div>
+<div class="hunt" id="mypanel"><div class="hbox"><div class="hhd"><b>내 위치 · 로드맵 목표 비교</b><span class="hsub">내 값을 넣으면 그 날 목표와 비교해요 · Esc로 닫기</span><button class="reset" id="myX">닫기 ✕</button></div><div id="mybody"></div></div></div>
 <div class="hunt" id="hunt"><div class="hbox"><div class="hhd"><b>사냥터 · 솔 야누스 자리</b><span class="hsub">야누스 3개 기준 · 챌섭 시즌5 루트 · Esc로 닫기</span><button class="reset" id="huntX">닫기 ✕</button></div><div class="htabs" id="htabs"></div><div id="hbody"></div></div></div>
 <div class="syncpop" id="syncpop"><b>저장 (집 · PC방 · 친구)</b><small>닉네임: <span id="syNick" style="color:var(--gold);font-family:'Maple'"></span><br>체크하면 이 닉네임으로 자동 저장돼요. 다른 PC에서 같은 닉네임을 넣으면 이어져요.</small><button class="btn" id="syNickBtn">닉네임 바꾸기</button><button class="btn" id="syPush">지금 저장하기</button><button class="btn" id="syPull">저장된 기록 다시 불러오기</button><button class="btn" id="syShare">친구에게 사이트 주소 복사</button><button class="btn" id="syCopy">저장 코드 복사 (인터넷 저장이 안 될 때)</button><button class="btn" id="syPaste">저장 코드 붙여넣기</button><button class="btn" id="syClose">닫기</button></div>
 <div class="syncpop" id="nickpop" style="border-color:var(--gold)"><b style="color:var(--gold)">닉네임으로 저장</b><small id="nkMsg"></small><input id="nkIn" maxlength="20" placeholder="예: 쌍검곰발" style="background:#0a1222;border:1px solid #3a4f78;color:#eef4ff;padding:8px 10px;font-size:15px;font-family:inherit"><small>같은 닉네임을 쓰면 기록이 섞이니, 친구와 겹치지 않는 이름으로 정해 주세요.</small><button class="btn ok" id="nkOk">이 닉네임으로 저장</button><button class="btn" id="nkLocal">나중에 (이 PC에만 저장)</button></div>
@@ -348,10 +377,10 @@ function renderHud(){const s=stateAt(D.length-1),E=endState(day);const prev=last
  +`<div class="hb${up('meso')}"><img src="${IMG.ic_daily}">${s.meso}${tag('meso',will.meso)}</div>`
  +`<div class="hb me ptb" data-me title="눌러서 내 지금 챌린저스 포인트 입력"><small>포인트</small>${ME.pt?Number(ME.pt).toLocaleString():'<span class="pc in">입력 ✎</span>'}<span class="will">${W[day].n}일차 끝나면 → ${E.pt}</span></div>`
  +`<div class="hb${up('shard')||up('sol')}"><img src="${IMG.sol}">${s.sol} <img src="${IMG.shard}">${s.shard}${sw.length?`<span class="will">완료하면 → ${sw.join(' · ')}</span>`:''}</div>`;
- $('hud').querySelectorAll('[data-me]').forEach(b=>b.onclick=openMe);
+ $('hud').querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>openMy());
  setTimeout(()=>document.querySelectorAll('.hb.up').forEach(x=>x.classList.remove('up')),900);}
 function openMe(){$('meLv').value=ME.lv||'';$('mePct').value=ME.pct||'';$('mePt').value=ME.pt||'';$('mepop').classList.add('show');setTimeout(()=>$('meLv').focus(),30);}
-function saveMe(){ME={lv:$('meLv').value.trim(),pct:$('mePct').value.trim(),pt:$('mePt').value.trim(),t:Date.now()};localStorage.setItem(MEK,JSON.stringify(ME));$('mepop').classList.remove('show');renderHud();toast('내 상태 저장했어요');}
+function saveMe(){ME=Object.assign({},ME,{lv:$('meLv').value.trim(),pct:$('mePct').value.trim(),pt:$('mePt').value.trim(),t:Date.now()});localStorage.setItem(MEK,JSON.stringify(ME));$('mepop').classList.remove('show');renderHud();toast('내 상태 저장했어요');}
 function renderDays(){$('days').innerHTML='<span class="dl">1주차</span>'+W.map((w,k)=>{const c=(k===day&&S)?D.filter((d,i)=>isClear(i)).length:doneCount(k);const t=w.steps.length;
   return `<span class="day${k===day?' on':''}${c===t?' full':''}" data-k="${k}">${w.n}일차 <small>${w.date}</small>${k===TODAY?'<span class="td">오늘</span>':''}<span class="dc">${c===t?'✓':c+'/'+t}</span></span>`;}).join('');
  $('days').querySelectorAll('.day').forEach(el=>el.onclick=()=>switchDay(+el.dataset.k));}
@@ -507,4 +536,82 @@ pullCloud(false);
 let lastPull=Date.now();
 window.addEventListener('focus',()=>{if(Date.now()-lastPull<20000)return;lastPull=Date.now();if(nickOf())pullCloud(false);});
 /* ===== end hunt ===== */
+
+/* ===== my status vs roadmap ===== */
+const EXPT={"200":2207030000,"201":2471870000,"202":2768490000,"203":3100710000,"204":3472800000,"205":3889530000,"206":4356280000,"207":4879030000,"208":5464520000,"209":6120260000,"210":7344310000,"211":8152180000,"212":9048920000,"213":10044310000,"214":11149180000,"215":13379020000,"216":14583130000,"217":15895610000,"218":17326210000,"219":18885570000,"220":22662690000,"221":24249070000,"222":25946510000,"223":27762770000,"224":29706160000,"225":35647390000,"226":38142710000,"227":40812700000,"228":43669590000,"229":46726460000,"230":56071750000,"231":57753900000,"232":59486520000,"233":61271110000,"234":63109250000,"235":75731100000,"236":78003030000,"237":80343120000,"238":82753410000,"239":85236020000,"240":102283220000,"241":105351720000,"242":108512270000,"243":111767640000,"244":115120670000,"245":138144800000,"246":142289140000,"247":146557820000,"248":150954550000,"249":155483190000,"250":186579830000,"251":192177220000,"252":197942540000,"253":203880810000,"254":209997240000,"255":216297150000,"256":222786070000,"257":229469650000,"258":236353740000,"259":243444350000,"260":1731900000000,"261":1749200000000,"262":1766700000000,"263":1784400000000,"264":1802200000000,"265":2342900000000,"266":2366300000000,"267":2390000000000,"268":2413900000000,"269":2438000000000,"270":5412500000000,"271":5466600000000,"272":5521300000000,"273":5576500000000,"274":5632200000000,"275":11377100000000,"276":12514800000000,"277":13766300000000,"278":15142900000000,"279":16657200000000,"280":33647600000000,"281":37012400000000,"282":40713600000000,"283":44785000000000,"284":49263500000000,"285":99512200000000,"286":109463400000000,"287":120409700000000,"288":132450700000000,"289":145695800000000,"290":294305500000000,"291":323736000000000,"292":356109600000000,"293":391720600000000,"294":430892600000000,"295":870403100000000,"296":957443400000000,"297":1053187800000000,"298":1158506600000000,"299":1274357200000000};
+const parseMeso=s=>{s=String(s??'').replace(/[,\s원]/g,'');if(!s)return null;if(/^\d+(\.\d+)?$/.test(s))return Math.round(+s);let v=0,ok=false;const e=s.match(/(\d+(?:\.\d+)?)억/),m=s.match(/(\d+(?:\.\d+)?)만/);if(e){v+=+e[1]*1e8;ok=true}if(m){v+=+m[1]*1e4;ok=true}return ok?Math.round(v):null;};
+const fmtMeso=v=>{const neg=v<0;v=Math.abs(Math.round(v));const e=Math.floor(v/1e8),m=Math.round((v%1e8)/1e4);const s=((e?e+'억 ':'')+(m?m.toLocaleString()+'만':(e?'':'0'))).trim();return (neg?'-':'')+s;};
+const numv=s=>{const v=parseFloat(String(s??'').replace(/,/g,''));return isNaN(v)?null:v;};
+const lvN=s=>parseInt(String(s??''))||0;
+const pctN=s=>numv(String(s??'').replace('%',''))||0;
+const totExp=(lv,p)=>{if(lv<200)return null;let t=0;for(let l=200;l<lv;l++)t+=EXPT[l]||0;return t+(EXPT[lv]||0)*(p||0)/100;};
+function huntPace(k){const w=W[k];let st={...w.start};for(const d of w.steps){if(d.id==='hunt'){const a={...st,...(d.after||{})};const f=totExp(lvN(st.lv),pctN(st.pct)),t=totExp(lvN(a.lv),pctN(a.pct));return (f!=null&&t!=null&&t>f)?t-f:null;}Object.assign(st,d.after||{});}return null;}
+const arcTarget=k=>{let t=null;for(let j=0;j<=k;j++)W[j].steps.forEach(d=>{const m=/아케인 Lv\.(\d+)/.exec(d.t);if(m)t=Math.max(t||0,+m[1]);});return t;};
+let myK=null;
+function stepDone(j,d){const s=loadS(j);return s[d.id].every(Boolean);}
+function setStep(j,d,v){const s=loadS(j);s[d.id]=s[d.id].map(()=>v);localStorage.setItem(KEYOF(j),JSON.stringify(s));if(j===day){S=s;refresh();}}
+const EXTRA=[['hx_origin','HEXA 오리진 스킬 해금'],['hx_mastery','HEXA 마스터리 코어 해금'],['hx_enh','HEXA 강화 코어 해금'],['hx_janus','솔 야누스 (공용 코어) 해금'],['hx_stat','HEXA 스탯 해금']];
+function cmpRow(name,mine,startV,endV,fmt,unit,extra){
+ if(mine==null)return `<tr><td>${name}</td><td class="v st-na">입력 안 함</td><td class="v">${fmt(endV)}</td><td class="st-na">—</td></tr>`;
+ const gap=mine-endV;let st;
+ if(gap>=0)st=`<span class="st-ok">따라잡음 ✓</span><small>목표보다 +${fmt(gap)}${unit}</small>`;
+ else if(startV!=null&&mine>=startV)st=`<span class="st-mid">오늘 목표까지 ${fmt(-gap)}${unit}</span><small>어제 끝 목표(${fmt(startV)})는 넘었어요</small>`;
+ else if(startV==null)st=`<span class="st-bad">${fmt(-gap)}${unit} 부족</span>`;
+ else st=`<span class="st-bad">${fmt(-gap)}${unit} 부족</span><small>어제 끝 목표(${fmt(startV)})보다도 적어요</small>`;
+ return `<tr><td>${name}</td><td class="v">${fmt(mine)}</td><td class="v">${fmt(endV)}<small>어제 끝: ${startV==null?'—':fmt(startV)}</small></td><td>${st}${extra||''}</td></tr>`;}
+function renderMy(){const k=myK;const E=endState(k), Sx=k>0?endState(k-1):null;
+ const myLv=lvN(ME.lv),myP=pctN(ME.pct);const mine=ME.lv?totExp(myLv,myP):null;
+ const tE=totExp(lvN(E.lv),pctN(E.pct)), tS=Sx?totExp(lvN(Sx.lv),pctN(Sx.pct)):null;
+ // level row (exp based)
+ let lvRow='';
+ const lvTxt=(l,p)=>l+'레벨 '+(+p).toFixed(1)+'%';
+ if(!ME.lv)lvRow=`<tr><td>레벨 · 경험치</td><td class="v st-na">입력 안 함</td><td class="v">${E.lv} ${E.pct}</td><td class="st-na">—</td></tr>`;
+ else{const gap=(mine??0)-tE;const pace=huntPace(k);let st;
+  const asPct=g=>{const L=myLv;return (Math.abs(g)/(EXPT[L]||1)*100).toFixed(1);};
+  const mins=g=>pace?Math.ceil(Math.abs(g)/pace*60):null;
+  if(mine==null)st='<span class="st-na">200레벨 아래는 비교 안 해요</span>';
+  else if(gap>=0)st=`<span class="st-ok">따라잡음 ✓</span><small>목표보다 ${myLv}레벨 기준 +${asPct(gap)}%</small>`;
+  else{const m=mins(gap);st=(tS!=null&&mine>=tS?`<span class="st-mid">오늘 목표까지 ${asPct(gap)}% 남음</span>`:`<span class="st-bad">${asPct(gap)}% 부족</span><small>어제 끝 목표보다도 낮아요</small>`)+(m?`<small>지명 사냥 속도로 약 ${m>=60?Math.floor(m/60)+'시간 ':''}${m%60}분 더 사냥하면 따라잡아요</small>`:'');}
+  lvRow=`<tr><td>레벨 · 경험치</td><td class="v">${lvTxt(myLv,myP)}</td><td class="v">${E.lv} ${E.pct}<small>어제 끝: ${Sx?Sx.lv+' '+Sx.pct:'—'}</small></td><td>${st}</td></tr>`;}
+ const mMeso=parseMeso(ME.meso), eMeso=parseMeso(E.meso), sMeso=Sx?parseMeso(Sx.meso):null;
+ const rows=lvRow
+  +cmpRow('메소',mMeso,sMeso,eMeso,fmtMeso,'',`<small style="color:#6f7d98">목표 메소는 아케인 강화 등에 쓰고 남은 돈이에요</small>`)
+  +cmpRow('챌린저스 포인트',numv(ME.pt),Sx?numv(Sx.pt):null,numv(E.pt),v=>Math.round(v).toLocaleString(),'')
+  +cmpRow('솔 에르다',numv(ME.sol),Sx?numv(Sx.sol):null,numv(E.sol),v=>String(Math.round(v)),'개')
+  +cmpRow('솔 에르다 조각',numv(ME.shard),Sx?numv(Sx.shard):null,numv(E.shard),v=>Math.round(v).toLocaleString(),'개')
+  +(arcTarget(k)?cmpRow('아케인 심볼 (가장 낮은 것)',numv(ME.arc),k>0?arcTarget(k-1):null,arcTarget(k),v=>'Lv.'+Math.round(v),''):'');
+ // growth items
+ const miss=[],todayLeft=[];let gl='';
+ for(let j=0;j<=k;j++){const items=W[j].steps.filter(d=>d.k!=='day');if(!items.length)continue;
+  gl+=`<div class="gh">${W[j].n}일차 (${W[j].date})</div><div class="gl">`+items.map(d=>{const dn=stepDone(j,d),sk=!!SK[skKey(j,d)];const ms=!dn&&!sk&&j<k;if(ms)miss.push(d.t);else if(!dn&&!sk&&j===k)todayLeft.push(d.t);
+   return `<div class="gi${dn?' on':''}${ms?' miss':''}${sk?' sk':''}" data-j="${j}" data-id="${d.id}"><span class="bx">✓</span><span>${d.t} <small style="color:#8d9ab3">${d.s}</small></span><span class="dd">${dn?'완료':sk?'건너뜀':(ms?'밀림 · '+W[j].n+'일차 목표':(d.k==='week'?'이번 주 안':'오늘 목표'))}</span></div>`;}).join('')+'</div>';}
+ const ex=(ME.un||{});
+ const exH=`<div class="gh">HEXA 해금 (로드맵에 날짜 목표 없음 · 내 확인용)</div><div class="gl">`+EXTRA.map(([id,t])=>`<div class="gi${ex[id]?' on':''}" data-ex="${id}"><span class="bx">✓</span><span>${t}</span><span class="dd">${ex[id]?'해금함':'아직'}</span></div>`).join('')+'</div>';
+ // summary
+ const behind=[];const okL=[];
+ if(ME.lv&&mine!=null){(mine>=tE?okL:behind).push('레벨');}
+ [['메소',mMeso,eMeso],['포인트',numv(ME.pt),numv(E.pt)],['솔 에르다',numv(ME.sol),numv(E.sol)],['조각',numv(ME.shard),numv(E.shard)]].forEach(([n,a,b])=>{if(a==null||b==null)return;(a>=b?okL:behind).push(n);});
+ const missPast=miss.length;
+ const sum=`<div class="sumv"><b>${W[k].n}일차 끝 목표</b>와 비교 · ${okL.length?'<span class="st-ok">따라잡음: '+okL.join(', ')+'</span>':''}${okL.length&&behind.length?' · ':''}${behind.length?'<span class="st-bad">부족: '+behind.join(', ')+'</span>':''}${!okL.length&&!behind.length?'<span class="st-na">왼쪽에 내 값을 넣어 주세요</span>':''}<br>성장 항목: <b>${missPast?'<span class="st-bad">밀린 것 '+missPast+'개</span>':'<span class="st-ok">밀린 것 없음</span>'}</b>${todayLeft.length?' · <span class="st-mid">이 날 남은 것 '+todayLeft.length+'개</span>':''} <span style="font-size:12px;color:#8d9ab3">(빨간 칸 = 지난 날 목표인데 아직 안 한 것)</span></div>`;
+ const f=(id,lab,sub,ph,val)=>`<label><span>${lab}<small>${sub||''}</small></span><input id="${id}" value="${val??''}" placeholder="${ph}"></label>`;
+ $('mybody').innerHTML=`<div class="daysel"><span class="dl" style="font-size:12px;color:#8d9ab3;align-self:center;margin-right:4px">비교할 날</span>${W.map((w,j)=>`<span class="htab${j===k?' on':''}" data-k="${j}">${w.n}일차<small>${w.date}</small>${j===TODAY?'<span class="me">오늘</span>':''}</span>`).join('')}</div>
+ <div class="myg"><div class="myf hcard"><h3>내 지금 상태</h3>
+ ${f('my_lv','레벨','','예: 262',ME.lv)}${f('my_pct','경험치 %','','예: 35.2',ME.pct)}${f('my_meso','메소','예: 1억 2000만 또는 120000000','예: 1억 2000만',ME.meso)}${f('my_pt','챌린저스 포인트','','예: 4750',ME.pt)}${f('my_sol','솔 에르다','게임 화면 숫자','예: 12',ME.sol)}${f('my_shard','솔 에르다 조각','게임 화면 숫자','예: 665',ME.shard)}${f('my_arc','아케인 심볼 레벨','6개 중 가장 낮은 것','예: 11',ME.arc)}
+ <button class="btn ok" id="mySave">저장하고 비교</button><small style="display:block;margin-top:8px;color:#7f8da8;font-size:11px;line-height:1.5">닉네임 저장이 켜져 있으면 이 값도 같이 저장돼요. 목표 수치는 지명 영상 화면 값이에요.</small></div>
+ <div>${sum}<div class="hcard"><table class="cmp"><tr><th>항목</th><th>내 값</th><th>${W[k].n}일차 끝 목표</th><th>따라잡았나?</th></tr>${rows}</table></div>
+ <div class="hcard"><h3>성장 항목 체크 <span style="font-family:'MapleL';font-size:12px;color:#8d9ab3">(눌러서 체크 · 매일 하는 사냥·일퀘·일일보스는 위 숫자로 비교)</span></h3>${gl}${exH}</div></div></div>`;
+ $('mybody').querySelectorAll('.daysel .htab').forEach(t=>t.onclick=()=>{myK=+t.dataset.k;renderMy();});
+ $('mySave').onclick=saveMy;
+ $('mybody').querySelectorAll('.myf input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')saveMy();}));
+ $('mybody').querySelectorAll('.gi[data-id]').forEach(g=>g.onclick=()=>{const j=+g.dataset.j,d=W[j].steps.find(x=>x.id===g.dataset.id);setStep(j,d,!stepDone(j,d));renderMy();});
+ $('mybody').querySelectorAll('.gi[data-ex]').forEach(g=>g.onclick=()=>{ME.un=Object.assign({},ME.un||{});ME.un[g.dataset.ex]=!ME.un[g.dataset.ex];ME.t=Date.now();localStorage.setItem(MEK,JSON.stringify(ME));renderMy();});}
+function saveMy(){const g=id=>$(id).value.trim();ME=Object.assign({},ME,{lv:g('my_lv'),pct:g('my_pct'),meso:g('my_meso'),pt:g('my_pt').replace(/,/g,''),sol:g('my_sol'),shard:g('my_shard').replace(/,/g,''),arc:g('my_arc'),t:Date.now()});
+ if(ME.meso&&parseMeso(ME.meso)==null){alert('메소는 "1억 2000만" 또는 숫자로 써 주세요');return;}
+ localStorage.setItem(MEK,JSON.stringify(ME));renderMy();renderHud();toast('내 상태 저장했어요');}
+function openMy(){myK=(TODAY>=0&&TODAY<W.length)?TODAY:day;renderMy();$('mypanel').classList.add('show');}
+$('myBtn').onclick=()=>openMy();$('myX').onclick=()=>$('mypanel').classList.remove('show');
+$('mypanel').addEventListener('click',e=>{if(e.target===$('mypanel'))$('mypanel').classList.remove('show');});
+document.addEventListener('keydown',e=>{if(!$('mypanel').classList.contains('show'))return;if(e.target.tagName==='INPUT'&&e.key!=='Escape')return;if(e.key==='Escape')$('mypanel').classList.remove('show');e.stopImmediatePropagation();},true);
+/* ===== end my status ===== */
+
 </script></body></html>
