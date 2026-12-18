@@ -1068,4 +1068,34 @@ document.addEventListener('keydown',e=>{if(!$('chpanel').classList.contains('sho
 (function(){const top=document.querySelector('.top'),hud=$('hud'),ttl=document.querySelector('.ttl');if(!top||!hud||!ttl)return;
  const chk=()=>{top.classList.toggle('wrapped',hud.offsetTop>ttl.offsetTop+ttl.offsetHeight/2);};
  try{new ResizeObserver(chk).observe(top);}catch(e){}window.addEventListener('resize',chk);setTimeout(chk,300);chk();})();
+</script><style>
+.hb .rf{font-family:'MapleL';font-size:11px;color:#9fe3ff;border:1px solid #3c6f92;border-radius:3px;padding:0 5px;margin-left:4px;cursor:pointer;line-height:16px}
+.hb .rf:hover{border-color:var(--gold);color:var(--gold)}
+.hb .rf.busy{opacity:.6;pointer-events:none}
+</style>
+<script>
+/* ===== 캐릭터 자동 갱신 (넥슨 Open API, 평균 15분 늦게 반영) ===== */
+(function(){
+ const AUTO_MS=10*60e3;let busy=false;
+ const nameOf=()=>(CH.api&&CH.api.name)||(typeof nickOf==='function'&&nickOf())||'';
+ const ago=t=>{if(!t)return '';const m=Math.floor((Date.now()-t)/60e3);return m<1?'방금':m<60?m+'분 전':Math.floor(m/60)+'시간 전';};
+ async function autoChar(force,nm){nm=nm||nameOf();if(!nm||busy)return;const last=(CH.api&&CH.api.name===nm&&CH.api.t)||0;if(!force&&Date.now()-last<AUTO_MS)return;
+  busy=true;decorate();
+  try{const same=CH.api&&CH.api.name===nm;const r=await fetch(CHAPI+'?name='+encodeURIComponent(nm)+(same&&CH.api.ocid?'&ocid='+CH.api.ocid:'')+(same&&CH.api.icons&&Object.keys(CH.api.icons).length?'&icons=0':''),{cache:'no-store'});
+   const j=await r.json().catch(()=>({}));
+   if(r.ok&&j.level){chApply(j);if(force)toast('게임 값으로 갱신: Lv.'+j.level+' ('+j.exp+'%)');}
+   else if(force)toast(j.error||'갱신 실패');}
+  catch(e){if(force)toast('갱신 실패 (인터넷 확인)');}
+  finally{busy=false;renderHud();}}
+ function decorate(){const b=document.querySelector('#hud .hb.me');if(!b)return;let s=b.querySelector('.rf');if(!s){s=document.createElement('span');s.className='rf';b.insertBefore(s,b.querySelector('.will'));
+   s.onclick=e=>{e.stopPropagation();let nm=nameOf();if(!nm){nm=(prompt('캐릭터 닉네임을 넣어 주세요')||'').trim();if(!nm)return;}autoChar(true,nm);};}
+  const t=CH.api&&CH.api.t;s.className='rf'+(busy?' busy':'');s.textContent=busy?'↻ 갱신 중…':(t?'↻ '+ago(t):'↻ 게임에서 불러오기');
+  s.title='넥슨 Open API로 레벨·경험치를 다시 불러와요 (게임 변경은 평균 15분 뒤 반영)';}
+ const _rh=window.renderHud;window.renderHud=function(){_rh.apply(this,arguments);decorate();};
+ decorate();
+ setTimeout(()=>autoChar(false),2500);
+ setInterval(()=>{autoChar(false);decorate();},60e3);
+ window.addEventListener('focus',()=>setTimeout(()=>autoChar(false),1500));
+ window.autoChar=autoChar;
+})();
 </script></body></html>
